@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Compare your résumé with a job description, refine the wording, and export a clean PDF or DOCX. Ten templates, no sign-up.">
+<meta name="theme-color" content="#0d584b"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'">
+<title>Rolefit · Résumé Studio</title><link rel="icon" href="./logo.svg"><link rel="stylesheet" href="./ui.css"><script src="./core.js" defer></script><script src="./vendor/jszip.min.js" defer></script><script src="./files.js" defer></script><script src="./models.js" defer></script><script src="./app.js" defer></script></head>
+<body>
+<header class="bar">
+ <div class="brand"><img alt="" src="./logo.svg">Rolefit</div>
+ <nav><button class="current" id="home"><i data-i="layers"></i>Workspace</button><button id="templates"><i data-i="grid"></i>Templates</button><button id="drafts"><i data-i="folder"></i>My drafts</button></nav>
+ <div class="tools">
+ <button class="status" id="model" title="Optional on-device AI" aria-label="Choose an AI model"><span class="dot"></span><span id="modelLabel">Browser AI</span><i data-i="down"></i></button>
+ <button class="icon" id="help" aria-label="Help and settings" title="Help and settings"><i data-i="help"></i></button>
+ <span class="vr"></span><button id="save" class="outline"><i data-i="save"></i>Save</button>
+ <button class="solid" id="export"><i data-i="download"></i>Export<i data-i="down"></i></button>
+ </div>
+</header>
+<main>
+ <aside id="left">
+  <div class="headwrap">
+   <div class="title"><h1>Résumé studio</h1><button class="link muted" id="reset"><i data-i="plus"></i>New</button></div>
+   <div id="scorecard"></div>
+   <div class="tabs" aria-label="Editing mode"><button data-tab="inputs" class="selected">Inputs</button><button data-tab="editor">Editor</button><button data-tab="analysis">Analysis</button></div>
+  </div>
+  <div id="fields">
+   <section id="inputs" class="panel">
+    <div class="lab"><label for="resume">Your résumé</label><span class="demo" id="badge">Example</span><button class="link edge" id="import"><i data-i="upload"></i>Import résumé</button></div>
+    <div class="textbox" id="drop"><textarea id="resume" maxlength="60000" placeholder="Paste your existing résumé or drop a file here…" spellcheck="false"></textarea><div class="meta"><span>PDF, DOCX, TXT, MD</span><span id="wordcount"></span></div></div>
+    <input hidden id="file" type="file" accept=".pdf,.docx,.txt,.md">
+    <div class="lab"><label for="job">Job description</label><button id="paste" class="link edge"><i data-i="clipboard"></i>Paste</button></div>
+    <div class="textbox"><textarea id="job" maxlength="40000" placeholder="Paste a job description with the role, responsibilities and qualifications…" spellcheck="false"></textarea><div class="meta"><span id="termCount"></span><button id="clearJD" class="link muted">Clear</button></div></div>
+    <div id="startHint"></div>
+   </section>
+   <section id="editor" class="panel" hidden>
+    <div class="lab"><label for="draft">Current résumé</label><button class="link edge" id="undo"><i data-i="undo"></i>Undo</button><button id="revert" class="link">Restore</button></div>
+    <p>Use a line for each heading. Start bullets with a dash. Add ## before a custom heading.</p>
+    <textarea spellcheck="false" id="draft" maxlength="60000" placeholder="Start with your name and contact details…"></textarea>
+    <div class="lab"><button id="repair" class="link"><i data-i="lines"></i>Join wrapped bullets</button><button class="link edge" id="compare">Compare original</button></div>
+   </section>
+   <section id="analysis" class="panel" hidden></section>
+  </div>
+  <div class="actions"><div class="actionrow"><button class="solid" id="tailor"><i data-i="spark"></i>Tailor with AI</button><button id="quick" class="outline" title="Review wording improvements and prioritize job-related skills without a model"><i data-i="bolt"></i>Quick polish</button></div>
+  <div class="privacy"><i data-i="lock"></i>Files stay on this device</div></div>
+ </aside>
+ <div id="right">
+  <div class="toolbar">
+   <div class="side"><span class="live">Live preview</span><span class="pagecount" id="pageCount"></span></div>
+   <div class="side middle">
+    <button id="template" class="tool"><i data-i="grid"></i><span id="tname">Technical</span><i data-i="down"></i></button>
+    <button id="layout" class="tool"><i data-i="sliders"></i>Layout</button>
+   </div>
+   <div class="side zoom"><button id="minus" title="Zoom out" aria-label="Zoom out"><i data-i="minus"></i></button><button id="fit" title="Fit to width">85%</button><button id="plus" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button><span class="vr"></span><button id="full" aria-label="Toggle wide preview" title="Toggle wide preview"><i data-i="expand"></i></button></div>
+  </div>
+  <div id="canvas"><div id="stage"><div id="pages"></div></div></div>
+ </div>
+</main>
+<button id="mobile" class="solid"><i data-i="eye"></i>Preview</button>
+<dialog id="modal"><div class="dhead"><h2 id="mtitle"></h2><button class="icon" aria-label="Close" id="close"><i data-i="x"></i></button></div><div id="mbody"></div><div id="mfoot"></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+</body></html>

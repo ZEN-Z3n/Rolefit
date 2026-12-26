@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.env*
+*.rolefit.json
+*.pdf
+*.docx
+*.log
+node_modules/
+.DS_Store
