@@ -336,7 +336,7 @@ function review(changes,mode,note='',localModel=''){
     status.textContent='Rewriting only the original line on this device…';
     preview();
     try{
-     const out=await api('rewrite',{model:localModel,job:job().slice(0,2400),focus:a.matched.map(t=>t.name).join(', '),items:[change.r.text],preserve_figures:true});
+     const out=await api('rewrite',{model:localModel,terms:a.matched,profiles:[change.r.group==='summary'],items:[change.r.text],preserve_figures:true});
      if(run!==requestId||!field.isConnected||!modal.open)return;
      const updated=out.items[0].trim().replace(/^[-•*]\s+/,'');
      const warning=Core.check(change.r.text,updated);
@@ -386,19 +386,21 @@ async function tailor(){
  const cur=model;
  popup('Tailoring on this device','<div class="row">'+icon('cpu')+'<b>'+esc(labelModel(cur))+'</b></div><div class="loader"></div><p id="stageText"></p><p>Your original stays unchanged. The first run may take a few minutes while the model loads. You can review every edit before applying it.</p>','<button class="outline" id="cancelAI">Cancel</button>');
  on('cancelAI',dismiss);
- const focus=a.matched.map(x=>x.name).join(', ');
  try{
   for(let i=0;i<batches.length;i++){
    if(run!==requestId)return;
    $('stageText').textContent='Rewriting batch '+(i+1)+' of '+batches.length+' · '+eligible.length+' statements';
-   const batch=batches[i],data=await api('rewrite',{model:cur,job:job().slice(0,2400),focus,items:batch.map(r=>r.text)});
+   const batch=batches[i],data=await api('rewrite',{model:cur,terms:a.matched,profiles:batch.map(r=>r.group==='summary'),items:batch.map(r=>r.text),batch:'Batch '+(i+1)+' of '+batches.length+' · '});
    if(run!==requestId)return;
    batch.forEach((r,j)=>{
     const after=data.items[j].trim().replace(/^[-•*]\s+/,'');
     const reason=Core.skipReason(r.text,after);
     if(reason==='qualifier')held++;
     if(reason==='subject')minor++;
-    if(after&&!reason)changes.push({r,after,label:r.group[0].toUpperCase()+r.group.slice(1)+' · line '+(r.i+1)});
+    const rule=Core.polish(r.text);
+    if((!after||reason||Core.check(r.text,after))&&rule!==r.text&&!Core.check(r.text,rule)){
+     changes.push({r,after:rule,label:'Quick polish · line '+(r.i+1)});
+    }else if(after&&!reason)changes.push({r,after,label:r.group[0].toUpperCase()+r.group.slice(1)+' · line '+(r.i+1)});
    });
   }
  }catch(e){error=e.message}
@@ -407,7 +409,7 @@ async function tailor(){
  if(error&&!changes.length){
   popup('Local rewrite unavailable','<p>'+esc(error)+'</p><p>Your input is intact. Choose another model or use Quick polish.</p>','<button id="useQuick" class="solid">Quick polish</button>');on('useQuick',()=>{dismiss();quick()});return;
  }
- const note=[error?'Only partial suggestions are available. '+error:'',job().length>2400?'The model used the first 2,400 job characters and matched terms. The score uses the full description.':'',held?'Kept the original on '+held+' line'+(held===1?'':'s')+' where the only change was dropping a + sign.':'',minor?'Skipped '+minor+' edit'+(minor===1?'':'s')+' that only removed a sentence subject.':''].filter(Boolean).join(' ');
+ const note=[error?'Only partial suggestions are available. '+error:'',held?'Skipped '+held+' edit'+(held===1?'':'s')+' that only removed a + sign.':'',minor?'Skipped '+minor+' edit'+(minor===1?'':'s')+' that only removed a sentence subject.':''].filter(Boolean).join(' ');
  review(changes,error?'Partial review':labelModel(cur),note,cur);
 }
 on('tailor',tailor);

@@ -29,7 +29,7 @@ const BrowserAI=(()=>{
   if(!models.some(pair=>pair[0]===id))throw Error('Unknown model.');
   if(worker&&current===id&&!waiting)return;
   cancel();
-  const w=new Worker(new URL('./qwen-worker.js',document.baseURI),{type:'module'});
+  const w=new Worker(new URL('./qwen-worker.js?v=2',document.baseURI),{type:'module'});
   worker=w;
   w.onmessage=({data})=>{
    if(w!==worker||!waiting)return;
@@ -43,9 +43,15 @@ const BrowserAI=(()=>{
  }
  function rewrite(data){
   if(!current||data.model!==current)return Promise.reject(Error('Please choose the model again.'));
-  return request({type:'edit',job:data.job.slice(0,2400),focus:data.focus.slice(0,350),items:data.items,strict:data.preserve_figures===true},t=>{
+  // Never give the generator the job posting or a list of skills from other lines.
+  // Use the spelling of the matching alias that is present in this statement.
+  const focus=data.items.map(line=>{
+   const source=Core.norm(line);
+   return data.terms.map(t=>t.keys.find(k=>Core.has(source,k))).filter(Boolean).slice(0,6);
+  });
+  return request({type:'edit',focus,items:data.items,profiles:data.profiles,strict:data.preserve_figures===true},t=>{
    const el=document.getElementById('stageText');
-   if(el)el.textContent=t;
+   if(el)el.textContent=(data.batch||'')+t;
   });
  }
  const api={models,active:()=>!!worker,cancel,load,rewrite,onReset:null};

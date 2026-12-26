@@ -33,7 +33,7 @@ Check every suggestion. Rolefit detects some changes to figures, tools and scope
 ## Privacy and limits
 
 - The editor processes files, job text and exports in your browser. There is no résumé upload endpoint, sign-in or analytics script.
-- GitHub Pages serves the app. Optional AI loads the WebLLM runtime from jsDelivr and model assets from GitHub and Hugging Face. These hosts receive normal network requests. Rolefit runs inference locally.
+- GitHub Pages serves the app. Optional AI loads the WebLLM runtime from jsDelivr and model assets from GitHub and Hugging Face. These hosts receive normal network requests. Rolefit runs inference locally. In the web version each rewrite uses one résumé statement and only the job terms already found in that statement. The full job description stays out of the model prompt.
 - Browser drafts are unencrypted and share the GitHub Pages origin with other projects under this account. Keep JSON backups private and avoid saving browser drafts on shared computers. Closing the tab discards unsaved work.
 - The editor targets English résumés. Imports support files up to 10 MB and PDFs up to 15 pages. Scans require OCR. Inspect reading order, line breaks and contact details after importing.
 - When reporting a bug, use fictional examples. Never post a personal résumé, JSON backup or private job description in an issue.
